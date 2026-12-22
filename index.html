@@ -87,20 +87,213 @@ header.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;backgroun
 .ticker-track span::before{content:"◆ ";color:var(--accent)}
 @keyframes scroll{to{transform:translateX(-50%)}}
 
-.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.mod{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:8px;transition:border-color .25s,transform .25s}
-.mod:hover{border-color:var(--accent);transform:translateY(-3px)}
-.mod span{font:12px var(--f-mono);color:var(--muted)}
-@media (max-width:860px){.mods{grid-template-columns:repeat(2,1fr)}}
+/* ---------- shared bits ---------- */
+.sec-row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.sec-row .sec-head{margin:0}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:color-mix(in srgb,var(--panel) 70%,transparent);white-space:nowrap}
+.chip.hot{color:var(--accent-text);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.k{font:600 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
+/* ---------- low-code bento ---------- */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.tile{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px;grid-column:span 2;transition:border-color .3s,transform .3s}
+.tile:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--line));transform:translateY(-3px)}
+.tile::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;aspect-ratio:1;background:radial-gradient(circle,var(--glow),transparent 65%);opacity:0;transition:opacity .4s;pointer-events:none}
+.tile:hover::after{opacity:1}
+.tile p{color:var(--muted);font-size:15px;max-width:46ch}
+.tile .art{margin-top:auto;padding-top:14px}
+.t-wf .art{margin-block:auto}
+.t-wf{grid-column:span 4;grid-row:span 2}
+.t-wide{grid-column:span 3}
+.tile h3{font-size:19px}
+.tile .num{font:600 12px var(--f-mono);color:var(--accent-text)}
+
+/* workflow diagram */
+.wf svg{width:100%;height:auto;display:block;overflow:visible}
+.wf .node rect{fill:var(--bg-2);stroke:var(--line);stroke-width:1.2}
+.wf .node.on rect{stroke:var(--accent)}
+.wf .node text{fill:var(--fg);font:600 13px var(--f-body)}
+.wf .node .sub{fill:var(--muted);font:500 10.5px var(--f-mono)}
+.wf .node .ic{fill:var(--accent)}
+.wf .wire{fill:none;stroke:var(--line);stroke-width:2}
+.wf .flow{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 10;animation:dash 1.4s linear infinite}
+.wf .pulse{fill:var(--accent)}
+.wf .lbl{fill:var(--muted);font:500 10px var(--f-mono)}
+@keyframes dash{to{stroke-dashoffset:-32}}
+
+/* page builder mini */
+.mini-page{border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:10px;display:grid;gap:6px}
+.mini-page .bar{display:flex;gap:4px}.mini-page .bar i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.mini-page .row{display:grid;gap:6px;grid-template-columns:2fr 1fr}
+.mini-page .blk{border-radius:6px;background:color-mix(in srgb,var(--fg) 7%,transparent);height:22px}
+.mini-page .blk.a{background:color-mix(in srgb,var(--accent) 30%,transparent);height:50px;position:relative;overflow:hidden}
+.mini-page .blk.a::before{content:"";position:absolute;left:8px;right:8px;bottom:8px;height:22px;background:linear-gradient(90deg,transparent 0 8%,var(--accent) 8% 16%,transparent 16% 24%,var(--accent) 24% 32%,transparent 32% 40%,var(--accent) 40% 48%,transparent 48% 56%,var(--accent) 56% 64%,transparent 64% 72%,var(--accent) 72% 80%,transparent 80%);clip-path:polygon(0 70%,12% 50%,28% 60%,44% 20%,60% 40%,76% 0,100% 30%,100% 100%,0 100%);opacity:.9}
+.mini-page .blk.drag{outline:1.5px dashed var(--accent);outline-offset:2px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+
+/* tables mini */
+.mini-db{display:grid;grid-template-columns:1fr 26px 1fr;align-items:center}
+.mini-db .tb{border:1px solid var(--line);border-radius:10px;background:var(--bg-2);font:500 11px/1 var(--f-mono);overflow:hidden}
+.mini-db .tb b{display:block;padding:8px 10px;color:var(--fg);border-bottom:1px solid var(--line);font-weight:600}
+.mini-db .tb span{display:flex;justify-content:space-between;padding:6px 10px;color:var(--muted)}
+.mini-db .tb span em{font-style:normal;color:var(--accent-text)}
+.mini-db svg{width:26px;height:40px}
+.mini-db path{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-dasharray:3 3}
+
+/* code card */
+.code{font:12.5px/1.7 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--muted);overflow:auto;white-space:pre;margin:0}
+:root[data-theme="light"] .code{background:#1B1E24;color:#A9AEB8}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .code{background:#1B1E24;color:#A9AEB8}}
+.code .c1{color:#F47B42}.code .c2{color:#7FD8B8}.code .c3{color:#E9EAEC}.code .c4{color:#8B909B}
+
+/* roles mini */
+.roles{display:grid;gap:8px}
+.role{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2);padding:9px 12px;font-size:14px}
+.role .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--f-mono);background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-text)}
+.role .chip{margin-left:auto}
+
+/* cron */
+.cron{display:flex;align-items:center;gap:12px;font:500 12px var(--f-mono);color:var(--muted)}
+.cron .clock{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);position:relative;flex:none}
+.cron .clock::before,.cron .clock::after{content:"";position:absolute;left:50%;bottom:50%;width:2px;transform-origin:bottom;background:var(--fg);border-radius:2px}
+.cron .clock::before{height:12px;transform:translateX(-50%) rotate(40deg)}
+.cron .clock::after{height:16px;background:var(--accent);animation:spin 6s linear infinite}
+@keyframes spin{from{transform:translateX(-50%) rotate(0)}to{transform:translateX(-50%) rotate(360deg)}}
+
+.better{margin-top:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;border:1px dashed color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:20px;padding:18px 22px;background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.better p{font-weight:500}
+.better p b{color:var(--accent-text)}
+
+@media (max-width:960px){.bento{grid-template-columns:repeat(2,1fr)}.tile,.t-wide,.t-wf{grid-column:span 2;grid-row:auto}.tile.half{grid-column:span 1}}
+@media (max-width:560px){.tile.half{grid-column:span 2}}
+
+/* ---------- AI suite ---------- */
 .ai{background:var(--bg-2);border-block:1px solid var(--line);position:relative;overflow:hidden}
-.ai::before{content:"";position:absolute;width:520px;height:520px;right:-160px;top:-200px;background:radial-gradient(circle,var(--glow),transparent 70%);pointer-events:none}
-.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;position:relative}
-.ai-points{display:grid;gap:12px}
-.ai-point{display:grid;grid-template-columns:40px 1fr;gap:16px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-.ai-point .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-text);font:600 13px var(--f-mono)}
-.ai-point p{color:var(--muted);font-size:15px;margin-top:4px}
-@media (max-width:860px){.ai-grid{grid-template-columns:1fr}}
+.ai::before{content:"";position:absolute;width:720px;height:720px;right:-240px;top:-260px;background:radial-gradient(circle,var(--glow),transparent 70%);pointer-events:none}
+.ai .wrap{position:relative}
+.suite{display:grid;grid-template-columns:minmax(260px,.9fr) 1.5fr;gap:28px;align-items:stretch}
+.tabs{display:grid;gap:10px;align-content:start}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:42px 1fr;gap:4px 14px;align-items:start;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--panel);position:relative;overflow:hidden;transition:border-color .25s,background .25s}
+.tab:hover{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.tab .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--bg-2);border:1px solid var(--line);color:var(--muted);transition:all .25s}
+.tab .ic svg{width:20px;height:20px}
+.tab b{font:600 16px/1.3 var(--f-display);letter-spacing:-.01em}
+.tab span{color:var(--muted);font-size:14px;line-height:1.45}
+.tab[aria-selected="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.tab[aria-selected="true"] .ic{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tab .prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--accent)}
+.tab[aria-selected="true"] .prog{animation:prog var(--dur,8s) linear forwards}
+.suite.paused .tab .prog{animation:none;width:0}
+@keyframes prog{to{width:100%}}
+
+.stage{position:relative;border:1px solid var(--line);border-radius:24px;background:
+  radial-gradient(120% 80% at 100% 0,color-mix(in srgb,var(--accent) 12%,transparent),transparent 60%),
+  linear-gradient(var(--panel),var(--panel));padding:clamp(18px,3vw,32px);min-height:520px;display:grid;overflow:hidden}
+.stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(color-mix(in srgb,var(--fg) 10%,transparent) 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(180deg,#000,transparent 85%);pointer-events:none;opacity:.6}
+.panel{position:relative;grid-area:1/1;display:grid;gap:18px;align-content:center}
+.panel:not([hidden]){animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+.panel[hidden]{display:grid;visibility:hidden;opacity:0;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.panel-cap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* chat mock */
+.chatwin{justify-self:center;width:min(380px,100%);border-radius:20px;background:var(--bg);border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(0,0,0,.5),0 0 0 6px color-mix(in srgb,var(--accent) 8%,transparent);overflow:hidden;display:grid}
+.chat-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--accent);color:var(--accent-ink)}
+.chat-h .av{width:30px;height:30px;border-radius:9px;background:var(--accent-ink);display:grid;place-items:center}
+.chat-h .av svg{width:18px;height:18px}
+.chat-h b{font:600 14px var(--f-body)}
+.chat-h small{display:block;font:500 11px var(--f-mono);opacity:.75}
+.chat-h .lang{margin-left:auto;font:600 11px var(--f-mono);border:1px solid color-mix(in srgb,var(--accent-ink) 35%,transparent);border-radius:999px;padding:4px 8px}
+.chat-b{padding:14px;display:grid;gap:10px;min-height:290px;align-content:start;font-size:14px;line-height:1.5}
+.msg{max-width:86%;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.msg.me{justify-self:end;background:color-mix(in srgb,var(--accent) 16%,var(--panel));border-color:color-mix(in srgb,var(--accent) 35%,var(--line));border-bottom-right-radius:4px}
+.msg.bot{border-bottom-left-radius:4px}
+.msg .caret{display:inline-block;width:7px;height:14px;background:var(--accent);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+.src{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;opacity:0;transition:opacity .4s}
+.src.show{opacity:1}
+.src a{font:500 11px var(--f-mono);text-decoration:none;color:var(--accent-text);border:1px solid var(--line);border-radius:999px;padding:3px 8px}
+.rate{display:flex;gap:6px;margin-top:8px;opacity:0;transition:opacity .4s}
+.rate.show{opacity:1}
+.rate span{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:2px 7px;color:var(--muted)}
+.starters{display:flex;gap:6px;flex-wrap:wrap}
+.starters span{font-size:12px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));color:var(--accent-text);border-radius:999px;padding:4px 10px}
+.chat-in{display:flex;gap:8px;align-items:center;margin:0 12px 12px;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:13px}
+.chat-in i{margin-left:auto;width:30px;height:30px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-style:normal;font-weight:700}
+
+/* console mock */
+.console{border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden;display:grid;grid-template-columns:150px 1fr;min-height:330px}
+.console nav{border-right:1px solid var(--line);padding:14px 10px;display:grid;gap:2px;align-content:start;font-size:13px;color:var(--muted)}
+.console nav span{padding:7px 10px;border-radius:8px}
+.console nav span.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--fg);font-weight:600}
+.console .main{padding:16px;display:grid;gap:14px;align-content:start}
+.steps{display:flex;align-items:center;gap:8px;font:600 12px var(--f-mono)}
+.steps span{padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.steps span.on{border-color:var(--accent);color:var(--accent-text)}
+.steps span.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.steps i{flex:1;height:1px;background:var(--line);min-width:10px}
+.form-mock{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fm{border:1px solid var(--line);border-radius:10px;padding:9px 11px;display:grid;gap:5px;background:var(--panel)}
+.fm .k{font-size:10px}
+.fm div{font-size:13px;display:flex;align-items:center;gap:8px}
+.sw{width:18px;height:18px;border-radius:5px;border:1px solid var(--line)}
+.aa{margin-left:auto;font:600 10px var(--f-mono);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 50%,transparent);border-radius:999px;padding:2px 6px}
+.prev{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;border:1px dashed var(--line);border-radius:12px;padding:12px;min-height:88px;background:var(--panel)}
+.prev .bub{font-size:12px;border:1px solid var(--line);border-radius:12px 12px 4px 12px;padding:7px 10px;max-width:70%;background:var(--bg)}
+.prev .launch{width:44px;height:44px;border-radius:50%;background:var(--accent);display:grid;place-items:center;flex:none;box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 50%,transparent);animation:ping 2s infinite}
+.prev .launch svg{width:20px;height:20px}
+@keyframes ping{70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.pub{justify-self:start;font:600 13px var(--f-body);background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:8px 14px}
+
+/* workflow API mock */
+.runs{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;margin-top:4px}
+.runs::before{content:"";position:absolute;left:10%;right:10%;top:15px;height:2px;background:var(--line)}
+.runs .bar{position:absolute;left:10%;top:15px;height:2px;background:var(--accent);width:0;transition:width .7s ease}
+.st{display:grid;justify-items:center;gap:8px;text-align:center;position:relative;font:500 11px/1.3 var(--f-mono);color:var(--muted)}
+.st i{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font-style:normal;font-size:13px;transition:all .35s}
+.st.on{color:var(--fg)}
+.st.on i{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.st.wait i{border-color:var(--amber);color:var(--amber);animation:ping 1.6s infinite}
+.approve{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:13px}
+.approve .draft{color:var(--muted)}
+.approve .btns{margin-left:auto;display:flex;gap:6px}
+.approve .btns span{font:600 12px var(--f-body);border-radius:999px;padding:6px 12px;border:1px solid var(--line)}
+.approve .btns .ok{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* document AI mock */
+.docai{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.paper{position:relative;aspect-ratio:3/3.6;border-radius:12px;background:#FBFAF8;border:1px solid var(--line);padding:18px;display:grid;gap:8px;align-content:start;overflow:hidden;box-shadow:0 20px 50px -25px rgba(0,0,0,.5)}
+.paper .ln{height:7px;border-radius:4px;background:#E3E1DC}
+.paper .ln.s{width:45%}.paper .ln.m{width:70%}
+.paper .hl{position:relative;height:16px;border-radius:4px;background:#E3E1DC}
+.paper .hl::after{content:attr(data-f);position:absolute;inset:-4px -6px;border:1.5px solid #E0622A;border-radius:6px;background:rgba(224,98,42,.08);font:600 9px/1 var(--f-mono);color:#B84A16;padding:2px 4px;display:flex;align-items:flex-start;justify-content:flex-end;opacity:0;transition:opacity .4s}
+.paper.read .hl::after{opacity:1}
+.paper .scan{position:absolute;left:0;right:0;height:40px;top:-40px;background:linear-gradient(180deg,transparent,rgba(224,98,42,.25),transparent);border-bottom:2px solid #E0622A}
+.paper.scanning .scan{animation:scan 1.8s ease-in-out 1}
+@keyframes scan{to{top:100%}}
+.fields{display:grid;gap:8px}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 10px;border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg);opacity:0;transform:translateX(8px);transition:opacity .4s,transform .4s}
+.field.show{opacity:1;transform:none}
+.field .k{font-size:10px}
+.field b{font:600 14px var(--f-body);grid-column:1}
+.field small{grid-row:1/span 2;grid-column:2;align-self:center;font:600 11px var(--f-mono);color:var(--ok)}
+.confirm{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+
+/* deployment */
+.deploy{margin-top:56px}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.mode{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:20px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden;transition:border-color .25s,transform .25s}
+.mode:hover{border-color:var(--accent);transform:translateY(-3px)}
+.mode svg{width:100%;height:56px}
+.mode svg .s{fill:none;stroke:var(--muted);stroke-width:1.5}
+.mode svg .a{fill:var(--accent)}
+.mode svg .t{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-dasharray:4 4;animation:dash 1.2s linear infinite}
+.mode p{color:var(--muted);font-size:14px}
+.trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+@media (max-width:960px){.suite{grid-template-columns:1fr}.tabs{grid-template-columns:1fr 1fr}.modes{grid-template-columns:1fr 1fr}.stage{min-height:0}}
+@media (max-width:560px){.tabs{grid-template-columns:1fr}.tab span{display:none}.tab{grid-template-columns:42px 1fr;align-items:center}.tab .ic{grid-row:auto}.modes{grid-template-columns:1fr}.console{grid-template-columns:1fr}.console nav{display:none}.docai{grid-template-columns:1fr}.form-mock{grid-template-columns:1fr}}
 
 .svc{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .svc div{padding:24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;font-weight:500;transition:background .25s}
@@ -156,6 +349,10 @@ dialog::backdrop{background:rgba(5,8,18,.65);backdrop-filter:blur(4px)}
       <path fill="var(--accent)" d="M120.00 117.50A2.50 2.50 0 0 1 117.50 120.00L19.59 120.00A2.50 2.50 0 0 1 18.47 115.26L60.47 94.26A2.50 2.50 0 0 1 61.59 94.00L92.75 94.00A1.25 1.25 0 0 0 94.00 92.75L94.00 59.52A1.25 1.25 0 0 0 92.19 58.40L67.62 70.69A2.50 2.50 0 0 1 64.00 68.45L64.00 45.05A2.50 2.50 0 0 1 65.38 42.81L116.38 17.31A2.50 2.50 0 0 1 120.00 19.55Z"/>
       <path fill="var(--fg)" d="M169.71 80.57Q164.91 80.57 160.37 78.71Q155.83 76.86 152.34 73.49L156.51 68.46Q159.89 71.6 163.17 73.09Q166.46 74.57 170.17 74.57Q172.86 74.57 174.89 73.83Q176.91 73.09 178.03 71.74Q179.14 70.4 179.14 68.63Q179.14 66.23 177.46 64.94Q175.77 63.66 171.77 63.03L164.51 61.77Q159.2 60.86 156.51 58.2Q153.83 55.54 153.83 51.26Q153.83 47.66 155.69 45Q157.54 42.34 160.97 40.91Q164.4 39.49 169.03 39.49Q173.37 39.49 177.66 40.91Q181.94 42.34 185.31 44.97L181.43 50.29Q175.09 45.43 168.57 45.43Q166.17 45.43 164.34 46.09Q162.51 46.74 161.51 47.91Q160.51 49.09 160.51 50.69Q160.51 52.86 162.03 54Q163.54 55.14 166.97 55.71L173.94 56.86Q180.17 57.89 183.14 60.63Q186.11 63.37 186.11 68.06Q186.11 71.83 184.09 74.66Q182.06 77.49 178.37 79.03Q174.69 80.57 169.71 80.57ZM189.94 80V50.57H196.63V53.14Q199.83 50 204.57 50Q207.54 50 209.86 51.26Q212.17 52.51 213.6 54.69Q215.37 52.4 217.86 51.2Q220.34 50 223.43 50Q226.69 50 229.17 51.49Q231.66 52.97 233.09 55.57Q234.51 58.17 234.51 61.66V80H227.89V62.69Q227.89 59.49 226.2 57.66Q224.51 55.83 221.66 55.83Q219.71 55.83 218.11 56.69Q216.51 57.54 215.37 59.31Q215.43 59.83 215.49 60.43Q215.54 61.03 215.54 61.66V80H208.91V62.69Q208.91 59.49 207.23 57.66Q205.54 55.83 202.74 55.83Q200.8 55.83 199.26 56.63Q197.71 57.43 196.63 58.97V80ZM249.31 80.51Q246.17 80.51 243.74 79.37Q241.31 78.23 239.94 76.2Q238.57 74.17 238.57 71.54Q238.57 67.31 241.74 64.97Q244.91 62.63 250.46 62.63Q254.57 62.63 258.11 64V61.37Q258.11 58.51 256.43 57.09Q254.74 55.66 251.43 55.66Q249.49 55.66 247.31 56.23Q245.14 56.8 242.34 58.11L239.94 53.09Q243.31 51.54 246.34 50.77Q249.37 50 252.46 50Q258.29 50 261.49 52.8Q264.69 55.6 264.69 60.69V80H258.11V77.66Q256.23 79.14 254.06 79.83Q251.89 80.51 249.31 80.51ZM244.91 71.37Q244.91 73.31 246.57 74.49Q248.23 75.66 250.97 75.66Q253.09 75.66 254.89 75.06Q256.69 74.46 258.11 73.26V68.57Q256.57 67.83 254.89 67.46Q253.2 67.09 251.2 67.09Q248.29 67.09 246.6 68.23Q244.91 69.37 244.91 71.37ZM270.17 80V50.57H276.86V54.11Q278.23 52.11 280.26 51.03Q282.29 49.94 284.8 49.94Q286.8 49.94 287.89 50.51V56.46Q287.09 56.06 286.14 55.89Q285.2 55.71 284.23 55.71Q281.83 55.71 279.91 56.97Q278 58.23 276.86 60.57V80ZM304.69 80.51Q300.11 80.51 297.74 78.4Q295.37 76.29 295.37 72.23V56.23H289.2V50.57H295.37V43.09L302.06 41.54V50.57H310.57V56.23H302.06V70.8Q302.06 72.97 303 73.89Q303.94 74.8 306.23 74.8Q307.43 74.8 308.37 74.63Q309.31 74.46 310.4 74.11V79.66Q309.26 80.06 307.6 80.29Q305.94 80.51 304.69 80.51ZM325.31 80V40H343.31Q347.31 40 350.26 41.34Q353.2 42.69 354.86 45.11Q356.51 47.54 356.51 50.74Q356.51 53.54 355.09 55.74Q353.66 57.94 351.2 59.31Q354.34 60.57 356.17 62.97Q358 65.37 358 68.51Q358 71.94 356.26 74.54Q354.51 77.14 351.4 78.57Q348.29 80 344.11 80ZM332.34 56.69H342.86Q345.89 56.69 347.69 55.23Q349.49 53.77 349.49 51.31Q349.49 48.8 347.69 47.34Q345.89 45.89 342.86 45.89H332.34ZM332.34 74.11H343.6Q346.91 74.11 348.89 72.49Q350.86 70.86 350.86 68.17Q350.86 65.49 348.89 63.89Q346.91 62.29 343.6 62.29H332.34ZM365.09 92.29Q364.17 92.29 363.29 92.2Q362.4 92.11 361.83 91.94V86.17Q362.91 86.4 364.46 86.4Q368.57 86.4 370.34 82.23L371.2 80.17L359.6 50.57H366.97L374.97 71.89L383.89 50.57H391.14L377.2 83.03Q375.77 86.34 374.09 88.4Q372.4 90.46 370.23 91.37Q368.06 92.29 365.09 92.29ZM406.86 80.51Q402.29 80.51 399.91 78.4Q397.54 76.29 397.54 72.23V56.23H391.37V50.57H397.54V43.09L404.23 41.54V50.57H412.74V56.23H404.23V70.8Q404.23 72.97 405.17 73.89Q406.11 74.8 408.4 74.8Q409.6 74.8 410.54 74.63Q411.49 74.46 412.57 74.11V79.66Q411.43 80.06 409.77 80.29Q408.11 80.51 406.86 80.51ZM430.23 80.51Q425.83 80.51 422.31 78.51Q418.8 76.51 416.71 73.06Q414.63 69.6 414.63 65.31Q414.63 61.03 416.63 57.6Q418.63 54.17 422 52.14Q425.37 50.11 429.54 50.11Q433.71 50.11 436.94 52.17Q440.17 54.23 442.06 57.74Q443.94 61.26 443.94 65.71V67.49H421.43Q421.89 69.66 423.14 71.31Q424.4 72.97 426.34 73.91Q428.29 74.86 430.51 74.86Q432.57 74.86 434.43 74.23Q436.29 73.6 437.54 72.4L441.89 76.51Q439.26 78.57 436.46 79.54Q433.66 80.51 430.23 80.51ZM421.37 62.63H437.31Q436.91 60.57 435.77 59.03Q434.63 57.49 433 56.6Q431.37 55.71 429.43 55.71Q427.43 55.71 425.74 56.57Q424.06 57.43 422.94 58.97Q421.83 60.51 421.37 62.63ZM473.54 80.57Q468.74 80.57 464.2 78.71Q459.66 76.86 456.17 73.49L460.34 68.46Q463.71 71.6 467 73.09Q470.29 74.57 474 74.57Q476.69 74.57 478.71 73.83Q480.74 73.09 481.86 71.74Q482.97 70.4 482.97 68.63Q482.97 66.23 481.29 64.94Q479.6 63.66 475.6 63.03L468.34 61.77Q463.03 60.86 460.34 58.2Q457.66 55.54 457.66 51.26Q457.66 47.66 459.51 45Q461.37 42.34 464.8 40.91Q468.23 39.49 472.86 39.49Q477.2 39.49 481.49 40.91Q485.77 42.34 489.14 44.97L485.26 50.29Q478.91 45.43 472.4 45.43Q470 45.43 468.17 46.09Q466.34 46.74 465.34 47.91Q464.34 49.09 464.34 50.69Q464.34 52.86 465.86 54Q467.37 55.14 470.8 55.71L477.77 56.86Q484 57.89 486.97 60.63Q489.94 63.37 489.94 68.06Q489.94 71.83 487.91 74.66Q485.89 77.49 482.2 79.03Q478.51 80.57 473.54 80.57ZM507.89 80.57Q503.54 80.57 500.03 78.54Q496.51 76.51 494.46 73.06Q492.4 69.6 492.4 65.31Q492.4 61.03 494.46 57.57Q496.51 54.11 500.03 52.09Q503.54 50.06 507.89 50.06Q512.29 50.06 515.8 52.09Q519.31 54.11 521.37 57.57Q523.43 61.03 523.43 65.31Q523.43 69.6 521.37 73.06Q519.31 76.51 515.8 78.54Q512.29 80.57 507.89 80.57ZM507.89 74.74Q510.4 74.74 512.43 73.49Q514.46 72.23 515.66 70.09Q516.86 67.94 516.86 65.31Q516.86 62.63 515.66 60.51Q514.46 58.4 512.43 57.14Q510.4 55.89 507.89 55.89Q505.43 55.89 503.37 57.14Q501.31 58.4 500.14 60.51Q498.97 62.63 498.97 65.31Q498.97 67.94 500.14 70.09Q501.31 72.23 503.37 73.49Q505.43 74.74 507.89 74.74ZM532.17 80V56.23H525.43V50.57H532.17V46.91Q532.17 42.11 534.89 39.6Q537.6 37.09 542.69 37.09Q543.83 37.09 545 37.23Q546.17 37.37 547.03 37.66V43.31Q546 43.03 545.2 42.91Q544.4 42.8 543.43 42.8Q541.14 42.8 539.97 43.86Q538.8 44.91 538.8 47.09V50.57H547.03V56.23H538.8V80ZM563.66 80.51Q559.09 80.51 556.71 78.4Q554.34 76.29 554.34 72.23V56.23H548.17V50.57H554.34V43.09L561.03 41.54V50.57H569.54V56.23H561.03V70.8Q561.03 72.97 561.97 73.89Q562.91 74.8 565.2 74.8Q566.4 74.8 567.34 74.63Q568.29 74.46 569.37 74.11V79.66Q568.23 80.06 566.57 80.29Q564.91 80.51 563.66 80.51Z"/>
     </symbol>
+    <symbol id="sbsMarkOnly" viewBox="0 0 120 120">
+      <path fill="#FFFFFF" d="M0.00 2.50A2.50 2.50 0 0 1 2.50 0.00L100.41 0.00A2.50 2.50 0 0 1 101.53 4.74L59.53 25.74A2.50 2.50 0 0 1 58.41 26.00L27.25 26.00A1.25 1.25 0 0 0 26.00 27.25L26.00 60.48A1.25 1.25 0 0 0 27.81 61.60L52.38 49.31A2.50 2.50 0 0 1 56.00 51.55L56.00 74.95A2.50 2.50 0 0 1 54.62 77.19L3.62 102.69A2.50 2.50 0 0 1 0.00 100.45Z"/>
+      <path fill="#F47B42" d="M120.00 117.50A2.50 2.50 0 0 1 117.50 120.00L19.59 120.00A2.50 2.50 0 0 1 18.47 115.26L60.47 94.26A2.50 2.50 0 0 1 61.59 94.00L92.75 94.00A1.25 1.25 0 0 0 94.00 92.75L94.00 59.52A1.25 1.25 0 0 0 92.19 58.40L67.62 70.69A2.50 2.50 0 0 1 64.00 68.45L64.00 45.05A2.50 2.50 0 0 1 65.38 42.81L116.38 17.31A2.50 2.50 0 0 1 120.00 19.55Z"/>
+    </symbol>
   </defs>
 </svg>
 
@@ -166,7 +363,7 @@ dialog::backdrop{background:rgba(5,8,18,.65);backdrop-filter:blur(4px)}
     </a>
     <ul>
       <li><a href="#platform">Platform</a></li>
-      <li><a href="#ai">AI Assistants</a></li>
+      <li><a href="#ai">AI Suite</a></li>
       <li><a href="#services">Services</a></li>
       <li><a href="#partners">Partners</a></li>
     </ul>
@@ -182,7 +379,7 @@ dialog::backdrop{background:rgba(5,8,18,.65);backdrop-filter:blur(4px)}
       <h1>Build smarter. <em>Digitalize faster.</em><span class="cursor" aria-hidden="true"></span></h1>
       <p class="lead">We build powerful web apps that digitalize your organisation, so your team spends less time on paperwork and more time on what matters.</p>
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="#contact">Start your project</a>
+        <a class="btn btn-primary" href="#platform">Start your project</a>
         <a class="btn btn-ghost" href="#ai">Explore AI Assistants</a>
       </div>
     </div>
@@ -190,36 +387,245 @@ dialog::backdrop{background:rgba(5,8,18,.65);backdrop-filter:blur(4px)}
 
   <section id="platform">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow">// platform</span>
-        <h2>Modular by design. Built around you.</h2>
-        <p class="lead">Flexible building blocks for apps that adapt as fast as your business does.</p>
+      <div class="sec-row">
+        <div class="sec-head">
+          <span class="eyebrow">// low-code platform</span>
+          <h2>Build a whole portal. Right from the browser.</h2>
+          <p class="lead">Pages, data, workflows, jobs, APIs and sign-in, all set up by your team in the admin area. No code to deploy.</p>
+        </div>
+        <div class="chips"><span class="chip"><i class="dot"></i>Live in production</span><span class="chip">Docker · HTTPS</span><span class="chip">RO · EN</span></div>
       </div>
-      <div class="mods">
-        <div class="mod"><span>01</span><h3>Entity Builder</h3></div>
-        <div class="mod"><span>02</span><h3>Workflows</h3></div>
-        <div class="mod"><span>03</span><h3>Form Builder</h3></div>
-        <div class="mod"><span>04</span><h3>Listing Module</h3></div>
-        <div class="mod"><span>05</span><h3>API Endpoints</h3></div>
-        <div class="mod"><span>06</span><h3>Automations</h3></div>
-        <div class="mod"><span>07</span><h3>Search Engine</h3></div>
-        <a class="mod" href="#contact" style="text-decoration:none;border-style:dashed"><span>+</span><h3>Your idea next</h3></a>
+
+      <div class="bento">
+        <article class="tile t-wf">
+          <span class="num">01 · workflows</span>
+          <h3>Visual workflows for real server logic</h3>
+          <p>SQL, conditions, loops, sandboxed JavaScript and Python, email, Excel and PDF. Every workflow keeps its own test cases and a diagram view.</p>
+          <div class="art wf" aria-hidden="true">
+            <svg viewBox="0 0 700 290">
+              <path class="wire" id="w1" d="M140 145 L185 145"/>
+              <path class="wire" d="M325 145 L370 145"/>
+              <path class="wire" d="M510 145 C535 145 530 62 555 62"/>
+              <path class="wire" d="M510 145 C535 145 530 228 555 228"/>
+              <path class="flow" d="M140 145 L185 145"/>
+              <path class="flow" d="M325 145 L370 145"/>
+              <path class="flow" d="M510 145 C535 145 530 62 555 62"/>
+              <path class="flow" d="M510 145 C535 145 530 228 555 228" style="animation-delay:-.7s"/>
+              <text class="lbl" x="522" y="92">yes</text>
+              <text class="lbl" x="522" y="205">no</text>
+              <g class="node on" transform="translate(0 118)"><rect width="140" height="54" rx="12"/><rect class="ic" x="12" y="16" width="22" height="22" rx="6"/><text x="44" y="25">Form sent</text><text class="sub" x="44" y="41">trigger</text></g>
+              <g class="node" transform="translate(185 118)"><rect width="140" height="54" rx="12"/><rect class="ic" x="12" y="16" width="22" height="22" rx="6"/><text x="44" y="25">Run SQL</text><text class="sub" x="44" y="41">orders.insert</text></g>
+              <g class="node" transform="translate(370 118)"><rect width="140" height="54" rx="12"/><rect class="ic" x="12" y="16" width="22" height="22" rx="6" transform="rotate(45 23 27)"/><text x="44" y="25">Condition</text><text class="sub" x="44" y="41">total &gt; 5000</text></g>
+              <g class="node" transform="translate(555 35)"><rect width="145" height="54" rx="12"/><rect class="ic" x="12" y="16" width="22" height="22" rx="6"/><text x="44" y="25">Email</text><text class="sub" x="44" y="41">to manager</text></g>
+              <g class="node" transform="translate(555 201)"><rect width="145" height="54" rx="12"/><rect class="ic" x="12" y="16" width="22" height="22" rx="6"/><text x="44" y="25">PDF + Excel</text><text class="sub" x="44" y="41">invoice.pdf</text></g>
+              <circle class="pulse" r="5"><animateMotion dur="2.6s" repeatCount="indefinite" path="M140 145 L510 145 C535 145 530 62 555 62"/></circle>
+              <circle class="pulse" r="5"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M140 145 L510 145 C535 145 530 228 555 228"/></circle>
+            </svg>
+          </div>
+        </article>
+
+        <article class="tile">
+          <span class="num">02 · pages</span>
+          <h3>Pages &amp; blocks</h3>
+          <p>Sections, columns and blocks: text, forms, listings, charts, calendars, modals. Each shown to the roles you choose.</p>
+          <div class="art mini-page" aria-hidden="true">
+            <div class="bar"><i></i><i></i><i></i></div>
+            <div class="blk" style="height:12px;width:50%"></div>
+            <div class="row"><div class="blk a"></div><div style="display:grid;gap:6px"><div class="blk"></div><div class="blk drag"></div></div></div>
+          </div>
+        </article>
+
+        <article class="tile">
+          <span class="num">03 · data</span>
+          <h3>Data tables</h3>
+          <p>Create tables, columns and the links between them, straight from the admin area.</p>
+          <div class="art mini-db" aria-hidden="true">
+            <div class="tb"><b>tickets</b><span>id<em>pk</em></span><span>title</span><span>agent_id<em>fk</em></span></div>
+            <svg viewBox="0 0 26 40"><path d="M0 34 C13 34 13 14 26 14"/></svg>
+            <div class="tb"><b>agents</b><span>id<em>pk</em></span><span>name</span><span>team</span></div>
+          </div>
+        </article>
+
+        <article class="tile t-wide">
+          <span class="num">04 · api + ai agents</span>
+          <h3>An API builder, ready for AI agents</h3>
+          <p>Publish workflows as versioned REST endpoints with API keys, and offer them to AI assistants as MCP tools, with OAuth.</p>
+<pre class="code art" aria-label="Example MCP call"><span class="c1">POST</span> <span class="c3">/r/mcp/v1</span>
+<span class="c4">{ "method": "tools/list" }</span>
+<span class="c4">→</span> <span class="c2">get_orders_by_id_items</span>   <span class="c4">readOnly</span>
+<span class="c4">→</span> <span class="c2">create_ticket</span>            <span class="c4">asks first</span></pre>
+        </article>
+
+        <article class="tile t-wide">
+          <span class="num">05 · people</span>
+          <h3>Users, roles &amp; sign-in</h3>
+          <p>Registration, password reset and impersonation, with single sign-on through OIDC or LDAP.</p>
+          <div class="art roles" aria-hidden="true">
+            <div class="role"><span class="av">AD</span>Administrator<span class="chip hot">all areas</span></div>
+            <div class="role"><span class="av">AG</span>Support agent<span class="chip">tickets · reports</span></div>
+            <div class="chips" style="margin-top:4px"><span class="chip">OIDC · Keycloak</span><span class="chip">LDAP</span><span class="chip">2-step</span><span class="chip">CAPTCHA</span></div>
+          </div>
+        </article>
+
+        <article class="tile half">
+          <span class="num">06 · forms</span>
+          <h3>Forms &amp; listings</h3>
+          <p>Forms tied to tables or workflows. Listings with search, filters and actions.</p>
+        </article>
+        <article class="tile half">
+          <span class="num">07 · jobs</span>
+          <h3>Scheduled jobs</h3>
+          <div class="cron art"><span class="clock" aria-hidden="true"></span><span>every day · 07:00<br>on order.created</span></div>
+        </article>
+        <article class="tile">
+          <span class="num">08 · operations</span>
+          <h3>Ready to run</h3>
+          <div class="chips art"><span class="chip">Audit log</span><span class="chip">Log viewer</span><span class="chip">Backups</span><span class="chip">Diagrams</span><span class="chip">Files &amp; rights</span><span class="chip">CSP</span></div>
+        </article>
+      </div>
+
+      <div class="better">
+        <p><b>Better together:</b> your low-code apps call AI Suite flows through the Workflow API, so AI runs inside your own portal.</p>
+        <a class="btn btn-primary" href="#contact">Start your project →</a>
       </div>
     </div>
   </section>
 
   <section class="ai" id="ai">
-    <div class="wrap ai-grid">
-      <div class="sec-head" style="margin:0">
-        <span class="eyebrow">// ai assistants</span>
-        <h2>Put AI to work inside your business</h2>
-        <p class="lead">Smart assistants that plug into your processes, take on repetitive work and help your team move faster.</p>
-        <a class="btn btn-primary" href="#contact" style="justify-self:start;margin-top:12px">Talk to us about AI</a>
+    <div class="wrap">
+      <div class="sec-row">
+        <div class="sec-head">
+          <span class="eyebrow">// ai suite</span>
+          <h2>One AI suite. Four ways to put it to work.</h2>
+          <p class="lead">A branded assistant on your website, a console to run it, Document AI and a workflow API for your own apps, all in one installation.</p>
+        </div>
+        <a class="btn btn-primary" href="#contact">Talk to us about AI</a>
       </div>
-      <div class="ai-points">
-        <div class="ai-point"><span class="ic">01</span><div><h3>Automate the routine</h3><p>Hand off repetitive tasks and free up your team.</p></div></div>
-        <div class="ai-point"><span class="ic">02</span><div><h3>Connected to your data</h3><p>Assistants that work with your systems and workflows.</p></div></div>
-        <div class="ai-point"><span class="ic">03</span><div><h3>Tailored to you</h3><p>Designed around how your organisation actually works.</p></div></div>
+
+      <div class="suite" id="suite">
+        <div class="tabs" role="tablist" aria-label="AI Suite parts">
+          <button class="tab" role="tab" id="t-chat" aria-controls="p-chat" aria-selected="true">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg></span>
+            <b>Chat assistant</b><span>On your site with one script line, in your colours, in Romanian and English.</span><i class="prog"></i>
+          </button>
+          <button class="tab" role="tab" id="t-console" aria-controls="p-console" aria-selected="false" tabindex="-1">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M13 9h5M13 13h5"/></svg></span>
+            <b>Console</b><span>Branding, knowledge, reports, users and an audit log for your team.</span><i class="prog"></i>
+          </button>
+          <button class="tab" role="tab" id="t-api" aria-controls="p-api" aria-selected="false" tabindex="-1">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h4l6-6M11 12l6 6"/></svg></span>
+            <b>Workflow API</b><span>Your apps run AI flows, with keys, limits, callbacks and human approval.</span><i class="prog"></i>
+          </button>
+          <button class="tab" role="tab" id="t-doc" aria-controls="p-doc" aria-selected="false" tabindex="-1">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
+            <b>Document AI</b><span>Reads PDFs and scans, extracts fields, a person confirms them.</span><i class="prog"></i>
+          </button>
+        </div>
+
+        <div class="stage">
+          <!-- chat -->
+          <div class="panel" role="tabpanel" id="p-chat" aria-labelledby="t-chat">
+            <div class="chatwin" aria-hidden="true">
+              <div class="chat-h"><span class="av"><svg viewBox="0 0 120 120"><use href="#sbsMarkOnly"/></svg></span><div><b>Your assistant</b><small>answers in seconds</small></div><span class="lang">RO · EN</span></div>
+              <div class="chat-b">
+                <div class="msg bot">Hi! Ask me anything about admissions, programmes or our locations.</div>
+                <div class="starters"><span>Tuition fees</span><span>Opening hours</span><span>Programmes</span></div>
+                <div class="msg me">How do I enrol in the evening programme?</div>
+                <div class="msg bot"><span id="chatTxt"></span><span class="caret" id="chatCaret"></span>
+                  <div class="src" id="chatSrc"><a>Admissions guide</a><a>Evening programme</a></div>
+                  <div class="rate" id="chatRate"><span>👍 Helpful</span><span>👎</span></div>
+                </div>
+              </div>
+              <div class="chat-in">Type your question…<i>↑</i></div>
+            </div>
+            <div class="chips" style="justify-content:center"><span class="chip">Streaming answers</span><span class="chip">Sources</span><span class="chip">Ratings &amp; feedback</span><span class="chip">WCAG 2.1 AA</span></div>
+          </div>
+
+          <!-- console -->
+          <div class="panel" role="tabpanel" id="p-console" aria-labelledby="t-console" hidden>
+            <div class="console" aria-hidden="true">
+              <nav><span class="on">Appearance</span><span>Texts</span><span>Knowledge</span><span>Reports</span><span>Users</span><span>Audit log</span></nav>
+              <div class="main">
+                <div class="steps"><span class="done">Draft</span><i></i><span class="on">Preview</span><i></i><span>Publish</span></div>
+                <div class="form-mock">
+                  <div class="fm"><span class="k">Main colour</span><div><span class="sw" style="background:var(--accent)"></span>#E0622A<span class="aa">AA ✓</span></div></div>
+                  <div class="fm"><span class="k">Launcher</span><div>Bottom right · 20px</div></div>
+                  <div class="fm"><span class="k">Welcome message</span><div>Hi! How can I help?</div></div>
+                  <div class="fm"><span class="k">Allowed domains</span><div>yourdomain.ro</div></div>
+                </div>
+                <div class="prev"><span class="bub">Need help choosing a programme?</span><span class="launch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--accent-ink)"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg></span></div>
+                <span class="pub">Publish changes</span>
+              </div>
+            </div>
+            <div class="chips" style="justify-content:center"><span class="chip">Draft · preview · publish</span><span class="chip">Excel knowledge import</span><span class="chip">Reports CSV · XLSX</span><span class="chip">Roles &amp; SSO</span></div>
+          </div>
+
+          <!-- workflow api -->
+          <div class="panel" role="tabpanel" id="p-api" aria-labelledby="t-api" hidden>
+<pre class="code" aria-label="Example workflow API call"><span class="c1">POST</span> <span class="c3">/api/workflows/v1/flows/contract-review/runs</span>
+<span class="c4">Authorization: Bearer swk_••••••••</span>
+<span class="c4">Idempotency-Key: 7f3c-…</span>
+<span class="c3">{ "mode": "async", "inputs": { "contract_id": "C-2041" } }</span>
+<span class="c4">→</span> <span class="c2">202</span> <span class="c3">{ "id": "run_8Kq…", "status": "queued" }</span></pre>
+            <div class="runs" id="runs" aria-hidden="true">
+              <span class="bar"></span>
+              <div class="st"><i>1</i>queued</div>
+              <div class="st"><i>2</i>running</div>
+              <div class="st"><i>3</i>waiting approval</div>
+              <div class="st"><i>4</i>approved</div>
+              <div class="st"><i>✓</i>succeeded</div>
+            </div>
+            <div class="approve" aria-hidden="true"><span class="dot" style="background:var(--amber);box-shadow:none"></span><span><b>Draft ready</b> <span class="draft">· a person reviews it first</span></span><span class="btns"><span>Reject</span><span class="ok">Approve</span></span></div>
+            <div class="chips" style="justify-content:center"><span class="chip">Scoped keys</span><span class="chip">Rate limits</span><span class="chip">Signed callbacks</span><span class="chip">Encrypted runs</span></div>
+          </div>
+
+          <!-- document ai -->
+          <div class="panel" role="tabpanel" id="p-doc" aria-labelledby="t-doc" hidden>
+            <div class="docai" aria-hidden="true">
+              <div class="paper" id="paper">
+                <div class="ln s"></div><div class="ln m"></div>
+                <div class="hl" data-f="invoice no." style="width:55%;margin-top:10px"></div>
+                <div class="hl" data-f="date" style="width:40%"></div>
+                <div class="ln"></div><div class="ln m"></div>
+                <div class="hl" data-f="supplier" style="width:65%"></div>
+                <div class="ln"></div><div class="ln"></div><div class="ln s"></div>
+                <div class="hl" data-f="total" style="width:35%;margin-left:auto;margin-top:12px"></div>
+                <span class="scan"></span>
+              </div>
+              <div class="fields" id="fields">
+                <div class="field"><span class="k">Invoice no.</span><b>INV-2026-0418</b><small>98%</small></div>
+                <div class="field"><span class="k">Issue date</span><b>14 Dec 2026</b><small>99%</small></div>
+                <div class="field"><span class="k">Supplier</span><b>Nordic Parts SRL</b><small>96%</small></div>
+                <div class="field"><span class="k">Total</span><b>12,480.00 RON</b><small>97%</small></div>
+                <div class="confirm"><span class="pub" style="padding:6px 12px">Confirm</span>or correct, then generate sections</div>
+              </div>
+            </div>
+            <div class="chips" style="justify-content:center"><span class="chip">OCR · PDF &amp; images</span><span class="chip">Field extraction</span><span class="chip">Human confirmation</span><span class="chip">Generated sections</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="deploy">
+        <span class="k">Deployment · always as one whole</span>
+        <div class="modes">
+          <div class="mode">
+            <svg viewBox="0 0 200 56" aria-hidden="true"><rect class="s" x="40" y="4" width="120" height="48" rx="10"/><rect class="a" x="58" y="20" width="20" height="16" rx="4"/><rect class="a" x="90" y="20" width="20" height="16" rx="4" opacity=".7"/><rect class="a" x="122" y="20" width="20" height="16" rx="4" opacity=".45"/></svg>
+            <h3>Hosted</h3><p>On our servers, shared by several clients. The fastest way to start.</p>
+          </div>
+          <div class="mode">
+            <svg viewBox="0 0 200 56" aria-hidden="true"><rect class="s" x="40" y="4" width="120" height="48" rx="10"/><rect class="a" x="84" y="16" width="32" height="24" rx="5"/></svg>
+            <h3>Dedicated with us</h3><p>One installation just for you, on our servers.</p>
+          </div>
+          <div class="mode">
+            <svg viewBox="0 0 200 56" aria-hidden="true"><rect class="s" x="40" y="4" width="120" height="48" rx="10" stroke-dasharray="0"/><rect class="a" x="62" y="16" width="32" height="24" rx="5"/><circle class="a" cx="124" cy="28" r="11" opacity=".55"/></svg>
+            <h3>At your premises</h3><p>On your own server, with your own models.</p>
+          </div>
+          <div class="mode">
+            <svg viewBox="0 0 200 56" aria-hidden="true"><rect class="s" x="6" y="6" width="76" height="44" rx="10"/><rect class="a" x="28" y="17" width="32" height="22" rx="5"/><path class="t" d="M84 28 H118"/><rect class="s" x="120" y="6" width="74" height="44" rx="10"/><circle class="a" cx="157" cy="28" r="11" opacity=".55"/></svg>
+            <h3>Yours + our models</h3><p>On your server, calling our models over a private WireGuard tunnel.</p>
+          </div>
+        </div>
+        <div class="trust"><span class="chip">SSO with Keycloak</span><span class="chip">Two-step verification</span><span class="chip">Data encrypted at rest</span><span class="chip">Row-level client isolation</span><span class="chip">Full audit log</span><span class="chip">WCAG 2.1 AA</span></div>
       </div>
     </div>
   </section>
@@ -370,6 +776,53 @@ dialog::backdrop{background:rgba(5,8,18,.65);backdrop-filter:blur(4px)}
       status.className='err';status.textContent='Could not send right now. Please email us at '+MAIL_TO+'.';
     }finally{send.disabled=false}
   });
+})();
+</script>
+<script>
+/* AI Suite showcase: tabs, autoplay while in view, small demos per panel */
+(function(){
+  const suite=document.getElementById('suite');if(!suite)return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tabs=[...suite.querySelectorAll('[role=tab]')];
+  const DUR=9000;suite.style.setProperty('--dur',DUR+'ms');
+  let cur=0,timer=null,auto=!reduce,visible=false,jobs=[];
+  const later=(fn,ms)=>{const t=setTimeout(fn,ms);jobs.push(t);return t};
+  const clearJobs=()=>{jobs.forEach(clearTimeout);jobs=[]};
+
+  const ANSWER="Enrolment opens on 1 September. Fill in the online form, attach your ID and diploma, then pick a schedule. Admissions confirms within 3 working days.";
+  const demos={
+    'p-chat'(){const t=document.getElementById('chatTxt'),c=document.getElementById('chatCaret'),s=document.getElementById('chatSrc'),r=document.getElementById('chatRate');
+      s.classList.remove('show');r.classList.remove('show');c.style.display='';
+      if(reduce){t.textContent=ANSWER;c.style.display='none';s.classList.add('show');r.classList.add('show');return}
+      t.textContent='';let i=0;const step=()=>{i+=2;t.textContent=ANSWER.slice(0,i);if(i<ANSWER.length)later(step,28);else{c.style.display='none';later(()=>s.classList.add('show'),250);later(()=>r.classList.add('show'),650)}};later(step,500)},
+    'p-console'(){},
+    'p-api'(){const box=document.getElementById('runs'),st=[...box.querySelectorAll('.st')],bar=box.querySelector('.bar');
+      const set=n=>{st.forEach((e,i)=>{const w=i===2&&n===3;e.classList.toggle('on',i<n&&!w);e.classList.toggle('wait',w)});bar.style.width=(Math.max(0,n-1)/4*80)+'%'};
+      if(reduce){set(5);return}set(1);[[2,700],[3,1800],[4,3600],[5,4700]].forEach(([n,ms])=>later(()=>set(n),ms))},
+    'p-doc'(){const p=document.getElementById('paper'),f=[...document.querySelectorAll('#fields .field')];
+      p.classList.remove('read','scanning');f.forEach(e=>e.classList.remove('show'));
+      if(reduce){p.classList.add('read');f.forEach(e=>e.classList.add('show'));return}
+      void p.offsetWidth;p.classList.add('scanning');later(()=>p.classList.add('read'),1100);f.forEach((e,i)=>later(()=>e.classList.add('show'),1300+i*260))}
+  };
+
+  function show(i,focus){cur=(i+tabs.length)%tabs.length;clearJobs();
+    tabs.forEach((t,k)=>{const on=k===cur;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
+      const pr=t.querySelector('.prog');pr.style.animation='none';void pr.offsetWidth;pr.style.animation=''});
+    if(focus)tabs[cur].focus();
+    const id=tabs[cur].getAttribute('aria-controls');demos[id]&&demos[id]();
+    schedule()}
+  function schedule(){clearTimeout(timer);if(auto&&visible)timer=setTimeout(()=>show(cur+1),DUR)}
+  function stopAuto(){auto=false;clearTimeout(timer);suite.classList.add('paused')}
+
+  tabs.forEach((t,i)=>{t.addEventListener('click',()=>{stopAuto();show(i)});
+    t.addEventListener('keydown',e=>{const k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+      if(k){e.preventDefault();stopAuto();show(cur+k,true)}else if(e.key==='Home'){e.preventDefault();stopAuto();show(0,true)}else if(e.key==='End'){e.preventDefault();stopAuto();show(tabs.length-1,true)}})});
+  suite.addEventListener('pointerenter',()=>{clearTimeout(timer);suite.classList.add('paused')});
+  suite.addEventListener('pointerleave',()=>{if(auto){suite.classList.remove('paused');show(cur)}});
+  if(reduce)suite.classList.add('paused');
+
+  let started=false;
+  new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible&&!started){started=true;show(0)}else schedule()},{threshold:.35}).observe(suite);
 })();
 </script>
 <!-- Dify chatbot -->
